@@ -1,4 +1,4 @@
-package com.example.abcbank.models
+package com.example.abcbank.domain.models
 
 data class Page(
     val imageRes: Int,

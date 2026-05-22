@@ -2,5 +2,10 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
-    <color name="search_card_gray">#DBDBDB</color>
+    <color name="item_background_light">#D9EFEA</color>
+    <color name="item_background_dark">#2F4F4F</color>
+    <color name="search_card_background_light">#DBDBDB</color>
+    <color name="search_card_background_dark">#424242</color>
+    <color name="statistics_dialog_divider_light">#CACACA</color>
+    <color name="statistics_dialog_divider_dark">#3E3E3E</color>
 </resources>

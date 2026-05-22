@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <attr name="listItemBackground" format="color" />
+    <attr name="searchCardBackground" format="color" />
+    <attr name="dialogStatisticsDivider" format="color" />
+</resources>

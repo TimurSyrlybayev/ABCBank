@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="main_horizontal_padding">16dp</dimen>
+    <dimen name="main_vertical_padding">8dp</dimen>
+    <dimen name="carousel_height">300dp</dimen>
+    <dimen name="carousel_corner_radius">16dp</dimen>
+    <dimen name="pager_indicator_padding">8dp</dimen>
+    <dimen name="pager_indicator_size">8dp</dimen>
+    <dimen name="search_field_padding">8dp</dimen>
+    <dimen name="search_field_corner_radius">16dp</dimen>
+    <dimen name="list_item_corner_radius">12dp</dimen>
+    <dimen name="list_item_row_padding">16dp</dimen>
+    <dimen name="list_item_image_size">60dp</dimen>
+    <dimen name="list_item_image_corner_radius">8dp</dimen>
+    <dimen name="list_item_spacer_width">16dp</dimen>
+    <dimen name="statistics_dialog_padding">24dp</dimen>
+    <dimen name="statistics_dialog_title_padding">16dp</dimen>
+    <dimen name="statistics_dialog_vertical_space">12dp</dimen>
+    <dimen name="statistics_dialog_button_padding">16dp</dimen>
+    <dimen name="statistics_dialog_item_padding">8dp</dimen>
+    <dimen name="statistics_dialog_item_spacer">8dp</dimen>
+    <dimen name="statistics_dialog_item_divider">12dp</dimen>
+    <dimen name="statistics_dialog_height">250dp</dimen>
+</resources>

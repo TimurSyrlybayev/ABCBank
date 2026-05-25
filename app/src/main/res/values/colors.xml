@@ -3,4 +3,14 @@
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
     <color name="search_card_gray">#DBDBDB</color>
+    <color name="item_background_light">#CDE8E1</color>
+    <color name="item_background_dark">#3F4E4A</color>
+    <color name="search_card_hint_light">#424242</color>
+    <color name="search_card_hint_dark">#DBDBDB</color>
+    <color name="statistics_dialog_divider_light">#CACACA</color>
+    <color name="statistics_dialog_divider_dark">#3E3E3E</color>
+    <color name="main_background_light">#F4FBF8</color>
+    <color name="main_background_dark">#202121</color>
+    <color name="fab_background_light">#2C98F0</color>
+    <color name="fab_background_dark">#64B5F6</color>
 </resources>

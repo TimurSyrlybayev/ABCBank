@@ -4,14 +4,21 @@ import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.abcbank.domain.models.ListItem
 import com.example.abcbank.domain.models.Page
 import com.example.abcbank.domain.models.PageStatistics
+import com.example.abcbank.domain.usecase.FilterItemsUseCase
 import com.example.abcbank.domain.usecase.GetPagesUseCase
 import com.example.abcbank.domain.usecase.GetStatisticsUseCase
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class MainViewModel(
     private val getPagesUseCase: GetPagesUseCase,
     private val getStatisticsUseCase: GetStatisticsUseCase,
+    private val filterItemsUseCase: FilterItemsUseCase,
 ) : ViewModel() {
     private val _pages = MutableLiveData<List<Page>>()
     val pages: LiveData<List<Page>> = _pages
@@ -22,20 +29,63 @@ class MainViewModel(
     private val _isLoading = MutableLiveData(false)
     val isLoading: LiveData<Boolean> = _isLoading
 
+    private val _selectedPageIndex = MutableLiveData(0)
+
+    private val _searchQuery = MutableLiveData("")
+
+    private val _filteredItems = MutableLiveData<List<ListItem>>()
+    val filteredItems: LiveData<List<ListItem>> = _filteredItems
+
+    private val _error = MutableLiveData<String?>()
+    val error: LiveData<String?> = _error
+
     init {
         loadPages()
     }
 
-    private fun loadPages() {
+    fun loadPages() {
+        viewModelScope.launch {
             _isLoading.value = true
+
             try {
-                val loadedPages = getPagesUseCase()
+                val loadedPages = withContext(Dispatchers.IO) {
+                    getPagesUseCase()
+                }
+
                 _pages.value = loadedPages
                 _statistics.value = getStatisticsUseCase(loadedPages)
+
+                if (loadedPages.isNotEmpty()) {
+                    updateFilteredItems()
+                }
+
             } catch (e: Exception) {
-                Log.e("Error", e.toString())
+                _error.value = "Failed to load pages"
             } finally {
                 _isLoading.value = false
             }
+        }
+    }
+
+    fun onPageSelected(pageIndex: Int) {
+        _selectedPageIndex.value = pageIndex
+        updateFilteredItems()
+    }
+
+    fun onSearchQueryChanged(query: String) {
+        _searchQuery.value = query
+        updateFilteredItems()
+    }
+
+    private fun updateFilteredItems() {
+        val currentPages = _pages.value ?: return
+        val pageIndex = _selectedPageIndex.value ?: 0
+        val query = _searchQuery.value ?: ""
+
+        val currentPage = currentPages.getOrNull(pageIndex) ?: return
+
+        val filtered = filterItemsUseCase(currentPage.items, query)
+
+        _filteredItems.value = filtered
     }
 }

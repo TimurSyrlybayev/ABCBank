@@ -3,6 +3,7 @@ package com.example.abcbank.presentation.main
 import android.os.Bundle
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.coordinatorlayout.widget.CoordinatorLayout
@@ -18,6 +19,7 @@ import com.example.abcbank.data.datasource.MockDataSource
 import com.example.abcbank.data.repository.PageRepositoryImpl
 import com.example.abcbank.databinding.ActivityMainBinding
 import com.example.abcbank.domain.models.Page
+import com.example.abcbank.domain.usecase.FilterItemsUseCase
 import com.example.abcbank.domain.usecase.GetPagesUseCase
 import com.example.abcbank.domain.usecase.GetStatisticsUseCase
 import com.example.abcbank.presentation.adapters.ImagePagerAdapter
@@ -33,7 +35,6 @@ class MainActivity : AppCompatActivity() {
     private lateinit var viewModel: MainViewModel
     private lateinit var imagePagerAdapter: ImagePagerAdapter
     private lateinit var listItemsAdapter: ListItemsAdapter
-    private var currentSearchQuery = ""
     private var pageChangeCallback: ViewPager2.OnPageChangeCallback? = null
     private var searchJob: Job? = null
 
@@ -48,33 +49,8 @@ class MainActivity : AppCompatActivity() {
         setupSearch()
         setupFAB()
         observeViewModel()
-
-        imagePagerAdapter = ImagePagerAdapter()
-        binding.vpCarousel.adapter = imagePagerAdapter
-
-        pageChangeCallback = object : ViewPager2.OnPageChangeCallback() {
-            override fun onPageSelected(position: Int) {
-                updatePageIndicator(position)
-
-                viewModel.pages.value?.getOrNull(position)?.let { page ->
-                    listItemsAdapter.submitList(page.items)
-                    filterList(currentSearchQuery)
-                }
-            }
-        }
-
-        binding.vpCarousel.registerOnPageChangeCallback(pageChangeCallback!!)
-
-        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets ->
-            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-
-            val fabParams = binding.fabStatistics.layoutParams as CoordinatorLayout.LayoutParams
-            val margin = resources.getDimensionPixelSize(R.dimen.fab_margin)
-            fabParams.bottomMargin = margin + systemBars.bottom
-            binding.fabStatistics.layoutParams = fabParams
-
-            insets
-        }
+        setupCarousel()
+        setupSystemBars()
     }
 
     private fun setupViewModel() {
@@ -82,13 +58,32 @@ class MainActivity : AppCompatActivity() {
         val repository = PageRepositoryImpl(dataSource)
         val getPagesUseCase = GetPagesUseCase(repository)
         val getStatisticsUseCase = GetStatisticsUseCase()
-        val factory = MainViewModelFactory(getPagesUseCase, getStatisticsUseCase)
+        val filterItemsUseCase = FilterItemsUseCase()
+        val factory = MainViewModelFactory(getPagesUseCase, getStatisticsUseCase, filterItemsUseCase)
 
         viewModel = ViewModelProvider(this, factory)[MainViewModel::class.java]
     }
 
     private fun setupRecyclerView() {
-        binding.rvRecyclerView.layoutManager = LinearLayoutManager(this)
+        listItemsAdapter = ListItemsAdapter()
+        binding.rvRecyclerView.apply {
+            layoutManager = LinearLayoutManager(this@MainActivity)
+            adapter = listItemsAdapter
+        }
+    }
+
+    private fun setupCarousel() {
+        imagePagerAdapter = ImagePagerAdapter()
+        binding.vpCarousel.adapter = imagePagerAdapter
+
+        pageChangeCallback = object : ViewPager2.OnPageChangeCallback() {
+            override fun onPageSelected(position: Int) {
+                updatePageIndicator(position)
+                viewModel.onPageSelected(position)
+            }
+        }
+
+        binding.vpCarousel.registerOnPageChangeCallback(pageChangeCallback!!)
     }
 
     private fun observeViewModel() {
@@ -96,7 +91,16 @@ class MainActivity : AppCompatActivity() {
             if (pages.isNotEmpty()) {
                 imagePagerAdapter.submitList(pages)
                 setupPageIndicator(pages.size)
-                setupListAdapter(pages[0])
+            }
+        }
+
+        viewModel.filteredItems.observe(this) { items ->
+            listItemsAdapter.submitList(items)
+        }
+
+        viewModel.error.observe(this) { message ->
+            message?.let {
+                Toast.makeText(this, it, Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -107,8 +111,7 @@ class MainActivity : AppCompatActivity() {
 
             searchJob = lifecycleScope.launch {
                 delay(300)
-                currentSearchQuery = text?.toString().orEmpty()
-                filterList(currentSearchQuery)
+                viewModel.onSearchQueryChanged(text?.toString().orEmpty())
             }
         }
     }
@@ -122,18 +125,6 @@ class MainActivity : AppCompatActivity() {
     private fun showStatisticsDialog() {
         val sheet = StatisticsBottomSheetFragment()
         sheet.show(supportFragmentManager, StatisticsBottomSheetFragment.TAG)
-    }
-
-    private fun filterList(query: String) {
-        if (!::listItemsAdapter.isInitialized) return
-
-        listItemsAdapter.filter(query)
-    }
-
-    private fun setupListAdapter(firstPage: Page) {
-        listItemsAdapter = ListItemsAdapter(firstPage.imageRes)
-        listItemsAdapter.submitList(firstPage.items)
-        binding.rvRecyclerView.adapter = listItemsAdapter
     }
 
     private fun setupPageIndicator(pageCount: Int) {
@@ -169,9 +160,23 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun setupSystemBars() {
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets ->
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+
+            val fabParams = binding.fabStatistics.layoutParams as CoordinatorLayout.LayoutParams
+            val margin = resources.getDimensionPixelSize(R.dimen.fab_margin)
+            fabParams.bottomMargin = margin + systemBars.bottom
+            binding.fabStatistics.layoutParams = fabParams
+
+            insets
+        }
+    }
+
     override fun onDestroy() {
         super.onDestroy()
         pageChangeCallback?.let { binding.vpCarousel.unregisterOnPageChangeCallback(it) }
         pageChangeCallback = null
+        searchJob?.cancel()
     }
 }

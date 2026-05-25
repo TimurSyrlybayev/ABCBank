@@ -12,14 +12,12 @@ import com.example.abcbank.R
 import com.example.abcbank.databinding.ItemListBinding
 import com.example.abcbank.domain.models.ListItem
 
-class ListItemsAdapter(
-    private val imageRes: Int,
-): ListAdapter<ListItem, ListItemsAdapter.ListItemViewHolder>(ListItemsDiffCallback()) {
+class ListItemsAdapter: ListAdapter<ListItem, ListItemsAdapter.ListItemViewHolder>(ListItemsDiffCallback()) {
+
     override fun onCreateViewHolder(
         parent: ViewGroup,
         viewType: Int
     ): ListItemViewHolder {
-
         val binding = ItemListBinding.inflate(
             LayoutInflater.from(parent.context),
             parent,
@@ -33,25 +31,12 @@ class ListItemsAdapter(
         holder: ListItemViewHolder,
         position: Int
     ) {
-        val item = getItem(position)
-        holder.bind(item, imageRes)
-    }
-
-    fun filter(query: String) {
-//        filteredItems = if (query.isEmpty()) {
-//            allItems
-//        } else {
-//            allItems.filter { item ->
-//                item.title.contains(query, ignoreCase = true) ||
-//                        item.subtitle.contains(query, ignoreCase = true)
-//            }
-//        }
-//        notifyDataSetChanged()
+        holder.bind(getItem(position))
     }
 
     class ListItemViewHolder(private val binding: ItemListBinding): RecyclerView.ViewHolder(binding.root) {
-        fun bind(item: ListItem, imageRes: Int) {
-            binding.ivItemImage.setImageResource(imageRes)
+        fun bind(item: ListItem) {
+            binding.ivItemImage.setImageResource(item.imageRes)
             binding.tvItemTitle.text = item.title
             binding.tvItemSubtitle.text = item.subtitle
         }

@@ -2,30 +2,31 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    xmlns:tools="http://schemas.android.com/tools"
     android:orientation="vertical"
-    android:padding="12dp">
+    android:padding="@dimen/item_statistics_padding">
 
     <TextView
         android:id="@+id/tv_page_title"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="List 1 (25 items)"
-        android:textSize="18sp"
+        tools:text="List 1 (25 items)"
+        android:textSize="@dimen/item_statistics_text_size_subtitle"
         android:textStyle="bold"
-        android:layout_marginBottom="8dp"/>
+        android:layout_marginBottom="@dimen/item_statistics_title_margin"/>
 
     <TextView
         android:id="@+id/tv_character_stats"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="a = 5\ne = 4\nr = 3"
-        android:textSize="16sp"
-        android:lineSpacingExtra="4dp"/>
+        tools:text="a = 5\ne = 4\nr = 3"
+        android:textSize="@dimen/item_statistics_text_size_body"
+        android:lineSpacingExtra="@dimen/item_statistics_line_spacing"/>
 
     <View
         android:layout_width="match_parent"
-        android:layout_height="1dp"
+        android:layout_height="@dimen/item_statistics_divider_height"
         android:background="?attr/dialogStatisticsDivider"
-        android:layout_marginTop="12dp"/>
+        android:layout_marginTop="@dimen/item_statistics_margin"/>
 
 </LinearLayout>

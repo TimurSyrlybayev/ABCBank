@@ -1,41 +1,62 @@
 package com.example.abcbank.presentation.adapters
 
 import android.view.LayoutInflater
-import android.view.View
 import android.view.ViewGroup
-import android.widget.TextView
+import androidx.recyclerview.widget.DiffUtil
+import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.example.abcbank.R
+import com.example.abcbank.databinding.ItemStatisticsBinding
 import com.example.abcbank.domain.models.PageStatistics
 
-class StatisticsAdapter(
-    private val statistics: List<PageStatistics>
-) : RecyclerView.Adapter<StatisticsAdapter.StatisticsViewHolder>() {
+class StatisticsAdapter :
+    ListAdapter<PageStatistics, StatisticsAdapter.StatisticsViewHolder>(StatisticsDiffCallback()) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): StatisticsViewHolder {
-        val view = LayoutInflater.from(parent.context)
-            .inflate(R.layout.item_statistics, parent, false)
-        return StatisticsViewHolder(view)
+        val binding = ItemStatisticsBinding.inflate(
+            LayoutInflater.from(parent.context),
+            parent,
+            false
+        )
+        return StatisticsViewHolder(binding)
     }
 
     override fun onBindViewHolder(holder: StatisticsViewHolder, position: Int) {
-        val stat = statistics[position]
+        val stat = getItem(position)
         holder.bind(stat)
     }
 
-    override fun getItemCount(): Int = statistics.size
-
-    class StatisticsViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
-        private val pageTitle: TextView = itemView.findViewById(R.id.tv_page_title)
-        private val characterStats: TextView = itemView.findViewById(R.id.tv_character_stats)
+    class StatisticsViewHolder(private val binding: ItemStatisticsBinding) :
+        RecyclerView.ViewHolder(binding.root) {
 
         fun bind(stat: PageStatistics) {
-            pageTitle.text = "List ${stat.pageNumber} (${stat.itemCount} items)"
+            binding.tvPageTitle.text = binding.root.context.getString(
+                R.string.statistics_title,
+                stat.pageNumber,
+                stat.itemCount
+            )
 
             val statsText = stat.topCharacters.joinToString("\n") {
                 "${it.character} = ${it.count}"
             }
-            characterStats.text = statsText
+
+            binding.tvCharacterStats.text = statsText
         }
+    }
+}
+
+class StatisticsDiffCallback : DiffUtil.ItemCallback<PageStatistics>() {
+    override fun areItemsTheSame(
+        oldItem: PageStatistics,
+        newItem: PageStatistics
+    ): Boolean {
+        return oldItem == newItem
+    }
+
+    override fun areContentsTheSame(
+        oldItem: PageStatistics,
+        newItem: PageStatistics
+    ): Boolean {
+        return oldItem == newItem
     }
 }

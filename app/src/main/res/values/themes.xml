@@ -7,7 +7,9 @@
 
     <style name="Theme.ABCBank" parent="Base.Theme.ABCBank">
         <item name="listItemBackground">@color/item_background_light</item>
-        <item name="searchCardBackground">@color/search_card_background_light</item>
+        <item name="searchCardHint">@color/search_card_hint_light</item>
         <item name="dialogStatisticsDivider">@color/statistics_dialog_divider_light</item>
+        <item name="mainBackground">@color/main_background_light</item>
+        <item name="fabBackground">@color/fab_background_light</item>
     </style>
 </resources>

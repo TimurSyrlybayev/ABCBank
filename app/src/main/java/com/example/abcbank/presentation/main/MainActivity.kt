@@ -3,9 +3,14 @@ package com.example.abcbank.presentation.main
 import android.os.Bundle
 import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.SearchView
+import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.coordinatorlayout.widget.CoordinatorLayout
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.widget.doOnTextChanged
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.viewpager2.widget.ViewPager2
 import com.example.abcbank.R
@@ -17,7 +22,10 @@ import com.example.abcbank.domain.usecase.GetPagesUseCase
 import com.example.abcbank.domain.usecase.GetStatisticsUseCase
 import com.example.abcbank.presentation.adapters.ImagePagerAdapter
 import com.example.abcbank.presentation.adapters.ListItemsAdapter
-import com.example.abcbank.presentation.adapters.StatisticsAdapter
+import com.example.abcbank.presentation.fragments.StatisticsBottomSheetFragment
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
 
@@ -25,22 +33,48 @@ class MainActivity : AppCompatActivity() {
     private lateinit var viewModel: MainViewModel
     private lateinit var imagePagerAdapter: ImagePagerAdapter
     private lateinit var listItemsAdapter: ListItemsAdapter
-    private var searchInitialTop = 0
-    private var isSearchSticky = false
     private var currentSearchQuery = ""
-
+    private var pageChangeCallback: ViewPager2.OnPageChangeCallback? = null
+    private var searchJob: Job? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        setupStickySearch()
         setupViewModel()
         setupRecyclerView()
         setupSearch()
         setupFAB()
         observeViewModel()
+
+        imagePagerAdapter = ImagePagerAdapter()
+        binding.vpCarousel.adapter = imagePagerAdapter
+
+        pageChangeCallback = object : ViewPager2.OnPageChangeCallback() {
+            override fun onPageSelected(position: Int) {
+                updatePageIndicator(position)
+
+                viewModel.pages.value?.getOrNull(position)?.let { page ->
+                    listItemsAdapter.submitList(page.items)
+                    filterList(currentSearchQuery)
+                }
+            }
+        }
+
+        binding.vpCarousel.registerOnPageChangeCallback(pageChangeCallback!!)
+
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets ->
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+
+            val fabParams = binding.fabStatistics.layoutParams as CoordinatorLayout.LayoutParams
+            val margin = resources.getDimensionPixelSize(R.dimen.fab_margin)
+            fabParams.bottomMargin = margin + systemBars.bottom
+            binding.fabStatistics.layoutParams = fabParams
+
+            insets
+        }
     }
 
     private fun setupViewModel() {
@@ -58,26 +92,25 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun observeViewModel() {
-            viewModel.pages.observe(this) { pages ->
-                if (pages.isNotEmpty()) {
-                    setupViewPager(pages)
-                    setupListAdapter(pages[0])
-                }
+        viewModel.pages.observe(this) { pages ->
+            if (pages.isNotEmpty()) {
+                imagePagerAdapter.submitList(pages)
+                setupPageIndicator(pages.size)
+                setupListAdapter(pages[0])
             }
+        }
     }
 
     private fun setupSearch() {
-        binding.svSearchField.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
-            override fun onQueryTextSubmit(query: String?): Boolean {
-                return false
-            }
+        binding.tietSearchField.doOnTextChanged { text, _, _, _ ->
+            searchJob?.cancel()
 
-            override fun onQueryTextChange(newText: String?): Boolean {
-                currentSearchQuery = newText ?: ""
+            searchJob = lifecycleScope.launch {
+                delay(300)
+                currentSearchQuery = text?.toString().orEmpty()
                 filterList(currentSearchQuery)
-                return true
             }
-        })
+        }
     }
 
     private fun setupFAB() {
@@ -87,22 +120,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showStatisticsDialog() {
-        val statistics = viewModel.statistics.value ?: return
-
-        val bottomSheet = com.google.android.material.bottomsheet.BottomSheetDialog(this)
-        val view = layoutInflater.inflate(R.layout.dialog_statistics, null)
-
-        val recyclerView = view.findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.rv_statistics)
-        recyclerView.layoutManager = LinearLayoutManager(this)
-        recyclerView.adapter = StatisticsAdapter(statistics)
-
-        val closeButton = view.findViewById<com.google.android.material.button.MaterialButton>(R.id.btn_close)
-        closeButton.setOnClickListener {
-            bottomSheet.dismiss()
-        }
-
-        bottomSheet.setContentView(view)
-        bottomSheet.show()
+        val sheet = StatisticsBottomSheetFragment()
+        sheet.show(supportFragmentManager, StatisticsBottomSheetFragment.TAG)
     }
 
     private fun filterList(query: String) {
@@ -111,30 +130,9 @@ class MainActivity : AppCompatActivity() {
         listItemsAdapter.filter(query)
     }
 
-    private fun setupViewPager(pages: List<Page>) {
-        imagePagerAdapter = ImagePagerAdapter(pages)
-        binding.vpCarousel.adapter = imagePagerAdapter
-
-        setupPageIndicator(pages.size)
-
-        binding.vpCarousel.registerOnPageChangeCallback(
-            object : ViewPager2.OnPageChangeCallback() {
-                override fun onPageSelected(position: Int) {
-                    updatePageIndicator(position)
-
-                    val currentPage = pages[position]
-                    listItemsAdapter.updateItems(
-                        currentPage.imageRes,
-                        currentPage.items
-                    )
-                    filterList(currentSearchQuery)
-                }
-            }
-        )
-    }
-
     private fun setupListAdapter(firstPage: Page) {
-        listItemsAdapter = ListItemsAdapter(firstPage.imageRes, firstPage.items)
+        listItemsAdapter = ListItemsAdapter(firstPage.imageRes)
+        listItemsAdapter.submitList(firstPage.items)
         binding.rvRecyclerView.adapter = listItemsAdapter
     }
 
@@ -147,11 +145,12 @@ class MainActivity : AppCompatActivity() {
                     if (index == 0) R.drawable.dot_active
                     else R.drawable.dot_inactive
                 )
+                val margin = resources.getDimensionPixelSize(R.dimen.indicator_margin)
                 layoutParams = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.WRAP_CONTENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT
                 ).apply {
-                    setMargins(6, 0, 6, 0)
+                    setMargins(margin, 0, margin, 0)
                 }
             }
             binding.llPageIndicator.addView(dot)
@@ -170,28 +169,9 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun setupStickySearch() {
-        val searchContainer = binding.mcvSearchContainer
-        val scrollView = binding.nsvScrollContainer
-
-        searchContainer.viewTreeObserver.addOnGlobalLayoutListener {
-            searchInitialTop = searchContainer.top
-        }
-
-        scrollView.setOnScrollChangeListener { _, _, scrollY, _, _ ->
-            val offset = searchInitialTop - scrollY
-
-            if (offset <= 0) {
-                if (!isSearchSticky) {
-                    searchContainer.translationY = -offset.toFloat()
-                    isSearchSticky = true
-                } else {
-                    searchContainer.translationY = -offset.toFloat()
-                }
-            } else {
-                searchContainer.translationY = 0f
-                isSearchSticky = false
-            }
-        }
+    override fun onDestroy() {
+        super.onDestroy()
+        pageChangeCallback?.let { binding.vpCarousel.unregisterOnPageChangeCallback(it) }
+        pageChangeCallback = null
     }
 }

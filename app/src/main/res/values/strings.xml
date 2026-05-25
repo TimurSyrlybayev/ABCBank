@@ -1,4 +1,9 @@
 <resources>
     <string name="app_name">ABC Bank</string>
     <string name="search_field_hint">Search</string>
+    <string name="fab_content_description">Show statstics of letter appearance on the page</string>
+    <string name="statistics_dialog_title">Statistics</string>
+    <string name="statistics_dialog_button_close">Close</string>
+    <string name="list_item_content_description">Image of list item</string>
+    <string name="statistics_title">List %1$d (%2$d items)</string>
 </resources>

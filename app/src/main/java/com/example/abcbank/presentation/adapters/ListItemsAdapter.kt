@@ -5,60 +5,71 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.recyclerview.widget.DiffUtil
+import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.example.abcbank.R
+import com.example.abcbank.databinding.ItemListBinding
 import com.example.abcbank.domain.models.ListItem
 
 class ListItemsAdapter(
-    private var imageRes: Int,
-    private var items: List<ListItem>
-): RecyclerView.Adapter<ListItemsAdapter.ListItemViewHolder>() {
-    private var allItems: List<ListItem> = items
-    private var filteredItems: List<ListItem> = items
-
+    private val imageRes: Int,
+): ListAdapter<ListItem, ListItemsAdapter.ListItemViewHolder>(ListItemsDiffCallback()) {
     override fun onCreateViewHolder(
         parent: ViewGroup,
         viewType: Int
     ): ListItemViewHolder {
-        val view = LayoutInflater.from(parent.context)
-            .inflate(R.layout.item_list, parent, false)
-        return ListItemViewHolder(view)
+
+        val binding = ItemListBinding.inflate(
+            LayoutInflater.from(parent.context),
+            parent,
+            false
+        )
+
+        return ListItemViewHolder(binding)
     }
 
     override fun onBindViewHolder(
         holder: ListItemViewHolder,
         position: Int
     ) {
-        val item = filteredItems[position]
-        holder.imageView.setImageResource(imageRes)
-        holder.titleView.text = item.title
-        holder.subtitleView.text = item.subtitle
-    }
-
-    override fun getItemCount(): Int = filteredItems.size
-
-    fun updateItems(newImageRes: Int, newItems: List<ListItem>) {
-        imageRes = newImageRes
-        allItems = newItems
-        filteredItems = newItems
-        notifyDataSetChanged()
+        val item = getItem(position)
+        holder.bind(item, imageRes)
     }
 
     fun filter(query: String) {
-        filteredItems = if (query.isEmpty()) {
-            allItems
-        } else {
-            allItems.filter { item ->
-                item.title.contains(query, ignoreCase = true) ||
-                        item.subtitle.contains(query, ignoreCase = true)
-            }
-        }
-        notifyDataSetChanged()
+//        filteredItems = if (query.isEmpty()) {
+//            allItems
+//        } else {
+//            allItems.filter { item ->
+//                item.title.contains(query, ignoreCase = true) ||
+//                        item.subtitle.contains(query, ignoreCase = true)
+//            }
+//        }
+//        notifyDataSetChanged()
     }
 
-    class ListItemViewHolder(itemView: View): RecyclerView.ViewHolder(itemView) {
-        val imageView: ImageView = itemView.findViewById(R.id.iv_item_image)
-        val titleView: TextView = itemView.findViewById(R.id.tv_item_title)
-        val subtitleView: TextView = itemView.findViewById(R.id.tv_item_subtitle)
+    class ListItemViewHolder(private val binding: ItemListBinding): RecyclerView.ViewHolder(binding.root) {
+        fun bind(item: ListItem, imageRes: Int) {
+            binding.ivItemImage.setImageResource(imageRes)
+            binding.tvItemTitle.text = item.title
+            binding.tvItemSubtitle.text = item.subtitle
+        }
+    }
+}
+
+class ListItemsDiffCallback : DiffUtil.ItemCallback<ListItem>() {
+    override fun areItemsTheSame(
+        oldItem: ListItem,
+        newItem: ListItem
+    ): Boolean {
+        return oldItem == newItem
+    }
+
+    override fun areContentsTheSame(
+        oldItem: ListItem,
+        newItem: ListItem
+    ): Boolean {
+        return oldItem == newItem
     }
 }

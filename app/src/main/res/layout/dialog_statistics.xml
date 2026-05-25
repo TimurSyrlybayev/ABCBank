@@ -3,15 +3,15 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:padding="24dp">
+    android:padding="@dimen/statistics_dialog_padding">
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Statistics"
-        android:textSize="24sp"
+        android:text="@string/statistics_dialog_title"
+        android:textSize="@dimen/item_statistics_text_size_title"
         android:textStyle="bold"
-        android:layout_marginBottom="16dp"/>
+        android:layout_marginBottom="@dimen/statistics_dialog_margin"/>
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rv_statistics"
@@ -22,8 +22,8 @@
         android:id="@+id/btn_close"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Close"
-        android:layout_marginTop="16dp"
+        android:text="@string/statistics_dialog_button_close"
+        android:layout_marginTop="@dimen/statistics_dialog_margin"
         style="@style/Widget.Material3.Button.TonalButton"/>
 
 </LinearLayout>

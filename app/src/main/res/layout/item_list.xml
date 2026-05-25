@@ -3,22 +3,24 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_marginVertical="4dp"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_marginVertical="@dimen/item_list_margin"
     android:background="@drawable/bg_list_item"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:padding="8dp">
+    android:padding="@dimen/item_list_padding">
 
 
     <com.google.android.material.card.MaterialCardView
-        android:layout_width="60dp"
-        android:layout_height="60dp"
-        app:cardCornerRadius="12dp">
+        android:layout_width="@dimen/item_list_image_side"
+        android:layout_height="@dimen/item_list_image_side"
+        app:cardCornerRadius="@dimen/item_list_corner_radius">
 
         <ImageView
             android:id="@+id/iv_item_image"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
+            android:contentDescription="@string/list_item_content_description"
             android:scaleType="centerCrop" />
 
     </com.google.android.material.card.MaterialCardView>
@@ -28,21 +30,21 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
-        android:layout_marginHorizontal="8dp"
+        android:layout_marginHorizontal="@dimen/item_list_margin"
         android:orientation="vertical">
 
         <TextView
             android:id="@+id/tv_item_title"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="List item title"
+            tools:text="List item title"
             android:textStyle="bold" />
 
         <TextView
             android:id="@+id/tv_item_subtitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="List item subtitle" />
+            tools:text="List item subtitle" />
 
     </LinearLayout>
 </LinearLayout>

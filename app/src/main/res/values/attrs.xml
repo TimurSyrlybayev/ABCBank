@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <attr name="listItemBackground" format="color" />
-    <attr name="searchCardBackground" format="color" />
+    <attr name="searchCardHint" format="color" />
     <attr name="dialogStatisticsDivider" format="color" />
+    <attr name="mainBackground" format="color" />
+    <attr name="fabBackground" format="color" />
 </resources>

@@ -1,72 +1,82 @@
 <?xml version="1.0" encoding="utf-8"?>
 
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fitsSystemWindows="true">
+    android:background="?attr/mainBackground"
+    android:padding="@dimen/coordinator_layout_padding">
 
-    <androidx.core.widget.NestedScrollView
-        android:id="@+id/nsv_scroll_container"
+    <com.google.android.material.appbar.AppBarLayout
+        android:id="@+id/app_bar_layout"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:fillViewport="true">
+        android:layout_height="wrap_content">
 
         <LinearLayout
-            android:id="@+id/ll_layout_container"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_margin="16dp"
-            android:orientation="vertical">
+            android:orientation="vertical"
+            app:layout_scrollFlags="scroll">
 
             <androidx.viewpager2.widget.ViewPager2
                 android:id="@+id/vp_carousel"
                 android:layout_width="match_parent"
-                android:layout_height="300dp" />
+                android:layout_height="@dimen/view_pager_height" />
 
             <LinearLayout
                 android:id="@+id/ll_page_indicator"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center_horizontal"
-                android:layout_marginTop="8dp"
                 android:orientation="horizontal" />
-
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/mcv_search_container"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginVertical="12dp"
-                app:cardBackgroundColor="?attr/searchCardBackground"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="8dp">
-
-                <SearchView
-                    android:id="@+id/sv_search_field"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:iconifiedByDefault="false"
-                    android:queryHint="@string/search_field_hint" />
-
-            </com.google.android.material.card.MaterialCardView>
-
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/rv_recycler_view"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:nestedScrollingEnabled="false" />
 
         </LinearLayout>
 
-    </androidx.core.widget.NestedScrollView>
+        <com.google.android.material.textfield.TextInputLayout
+            style="@style/Widget.Material3.TextInputLayout.FilledBox"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_margin="@dimen/search_field_margin"
+            android:hint="@string/search_field_hint"
+            app:boxCornerRadiusBottomEnd="@dimen/search_field_corner_radius"
+            app:boxCornerRadiusBottomStart="@dimen/search_field_corner_radius"
+            app:boxCornerRadiusTopEnd="@dimen/search_field_corner_radius"
+            app:boxCornerRadiusTopStart="@dimen/search_field_corner_radius"
+            app:boxStrokeWidth="0dp"
+            app:boxStrokeWidthFocused="0dp"
+            app:endIconMode="clear_text"
+            app:hintTextColor="?attr/searchCardHint"
+            app:startIconDrawable="@drawable/ic_search">
+
+            <com.google.android.material.textfield.TextInputEditText
+
+                android:id="@+id/tiet_search_field"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:maxLines="1" />
+
+        </com.google.android.material.textfield.TextInputLayout>
+
+    </com.google.android.material.appbar.AppBarLayout>
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rv_recycler_view"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToPadding="false"
+        app:layout_behavior="@string/appbar_scrolling_view_behavior" />
 
     <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/fab_statistics"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|end"
-        android:layout_margin="16dp"
-        android:src="@android:drawable/ic_menu_info_details"/>
+        android:layout_margin="@dimen/fab_margin"
+        android:backgroundTint="?attr/fabBackground"
+        android:src="@drawable/ic_fab"
+        app:shapeAppearanceOverlay="@style/FabCircle"
+        app:tint="?attr/colorOnPrimary"
+        android:contentDescription="@string/fab_content_description"/>
 
-</FrameLayout>
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

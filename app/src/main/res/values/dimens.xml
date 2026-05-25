@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="indicator_margin">6dp</dimen>
+    <dimen name="fab_margin">16dp</dimen>
+    <dimen name="coordinator_layout_padding">16dp</dimen>
+    <dimen name="view_pager_height">300dp</dimen>
+    <dimen name="search_field_margin">12dp</dimen>
+    <dimen name="search_field_corner_radius">16dp</dimen>
+    <dimen name="carousel_image_corner_radius">20dp</dimen>
+    <dimen name="statistics_dialog_padding">24dp</dimen>
+    <dimen name="statistics_dialog_margin">16dp</dimen>
+    <dimen name="item_list_margin">4dp</dimen>
+    <dimen name="item_list_padding">8dp</dimen>
+    <dimen name="item_list_image_side">60dp</dimen>
+    <dimen name="item_list_corner_radius">12dp</dimen>
+    <dimen name="item_statistics_line_spacing">4dp</dimen>
+    <dimen name="item_statistics_margin">12dp</dimen>
+    <dimen name="item_statistics_divider_height">1dp</dimen>
+    <dimen name="item_statistics_padding">12dp</dimen>
+    <dimen name="item_statistics_title_margin">8dp</dimen>
+    <dimen name="item_statistics_text_size_title">24sp</dimen>
+    <dimen name="item_statistics_text_size_subtitle">18sp</dimen>
+    <dimen name="item_statistics_text_size_body">16sp</dimen>
+</resources>

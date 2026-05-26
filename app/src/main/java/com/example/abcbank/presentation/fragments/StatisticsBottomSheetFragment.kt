@@ -50,8 +50,12 @@ class StatisticsBottomSheetFragment : BottomSheetDialogFragment() {
     }
 
     private fun observeData() {
-        viewModel.statistics.observe(viewLifecycleOwner) { statistics ->
-            adapter.submitList(statistics)
+        viewModel.statistics.observe(viewLifecycleOwner) { allStatistics ->
+            val currentPageIndex = viewModel.currentPageIndex.value ?: 0
+            val currentPageStatistics = allStatistics.getOrNull(currentPageIndex)
+            if (currentPageStatistics != null) {
+                adapter.submitList(listOf(currentPageStatistics))
+            }
         }
     }
 

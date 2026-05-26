@@ -30,7 +30,6 @@ import com.example.abcbank.domain.models.ListItem
 import com.example.abcbank.domain.models.PageStatistics
 import com.example.abcbank.presentation.theme.MyTheme
 import androidx.compose.ui.res.dimensionResource
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
